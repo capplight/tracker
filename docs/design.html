@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Трекер сотрудников — финальный дизайн</title>
+<style>
+:root{--bg:#F4F5F7;--card:#fff;--ink:#111827;--muted:#5B6472;--line:#D6DAE0;--soft:#EEF0F3;--ok:#0B6B57;--okbg:#E3F4EE;--no:#B42318;--nobg:#FDE8E6;--half:#8A5A00;--halfbg:#FDF1D6;--fut:#EEF0F3}
+*{box-sizing:border-box}
+body{margin:0;background:#E6E8EC;font-family:"Segoe UI",Inter,system-ui,sans-serif;color:var(--ink)}
+.page{max-width:1760px;margin:0 auto;padding:32px 16px 64px}
+.page>h1{font-size:28px;margin:0 0 6px}
+.page>p{color:var(--muted);margin:0 0 28px;max-width:900px;line-height:1.5}
+h2{font-size:20px;margin:36px 0 14px}
+.row{display:flex;gap:28px;flex-wrap:wrap}
+.cap{font-size:13px;color:var(--muted);margin:10px 0 0;text-align:center;font-weight:600}
+.cap b{color:var(--ink)}
+.phone{width:390px;height:844px;background:var(--bg);border-radius:40px;border:10px solid #1F2937;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.top{padding:26px 20px 10px;display:flex;flex-direction:column;gap:4px}
+.date{font-size:14px;color:var(--muted);font-weight:500}
+.h{display:flex;justify-content:space-between;align-items:center}
+.h b{font-size:28px;font-weight:800;letter-spacing:-.5px}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.pill{font-size:14px;font-weight:600;color:var(--ok);background:var(--okbg);padding:6px 12px;border-radius:999px}
+.body{padding:8px 16px 12px;display:flex;flex-direction:column;gap:12px;flex:1;overflow:hidden}
+.card{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 1px 2px rgba(17,24,39,.06)}
+.person{display:flex;align-items:center;gap:12px}
+.av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:none}
+.a1{background:#DCE7F7;color:#1E3A8A}.a2{background:#F6E3D3;color:#7C2D12}.a3{background:#E5E0F5;color:#4C1D95}
+.nm{font-size:17px;font-weight:600}
+.st{font-size:14px;font-weight:600}
+.okt{color:var(--ok)}.not{color:var(--no)}.mut{color:var(--muted)}
+.grow{flex:1}
+button{font-family:inherit;cursor:pointer}
+.btn{border:none;border-radius:14px;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px}
+.ghost{height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:14px;color:#374151}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.yes{height:60px;background:var(--okbg);color:var(--ok)}
+.noB{height:60px;background:var(--no);color:#fff}
+.primary{height:60px;background:var(--ink);color:#fff;width:100%}
+.reason{height:64px;border-radius:14px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:15px;display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--ink)}
+.reason.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hint{font-size:13px;color:var(--muted)}
+.chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.no{background:var(--nobg);color:var(--no)}
+nav{background:#fff;border-top:1px solid #E5E7EB;display:grid;grid-template-columns:repeat(3,1fr);padding:8px 8px 20px}
+nav span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;font-size:12px;color:var(--muted);font-weight:500}
+nav span.on{color:var(--ink);font-weight:700}
+svg{flex:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 4px;text-align:center}
+.cal .w{font-size:12px;color:var(--muted);font-weight:600;padding-bottom:2px}
+.dd{height:40px;width:40px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;position:relative}
+.dOk{background:var(--okbg);color:var(--ok)}.dNo{background:var(--no);color:#fff}.dHalf{background:var(--halfbg);color:var(--half)}.dFut{color:#9AA3AF}.dToday{outline:2px dashed var(--ink);outline-offset:2px}.dSel{outline:3px solid var(--ink);outline-offset:2px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+.kv{display:flex;justify-content:space-between;font-size:15px;padding:4px 0}
+.kv span:first-child{color:var(--muted)}
+.total{border-top:1px solid var(--soft);margin-top:6px;padding-top:8px}
+.total span:first-child{color:var(--ink);font-weight:600}
+.total span:last-child{font-weight:800;font-size:18px}
+.dark{background:var(--ink);color:#fff}
+.line{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--soft);font-size:15px}
+.line:last-child{border-bottom:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 1px 2px rgba(17,24,39,.06)}
+.stat b{font-size:20px;display:block;white-space:nowrap}
+.pay .card{padding:10px 14px}.pay .kv{padding:2px 0;font-size:14px}.pay .person{margin-bottom:2px!important}
+.stat span{font-size:12px;color:var(--muted)}
+.scrim{position:absolute;inset:0;background:rgba(17,24,39,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:10px 18px 26px;display:flex;flex-direction:column;gap:14px}
+.grab{width:40px;height:5px;border-radius:3px;background:#D6DAE0;margin:0 auto}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.seg button{height:48px;border:none;border-radius:11px;background:transparent;font-weight:600;font-size:15px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ok);box-shadow:0 1px 3px rgba(17,24,39,.12)}
+.time{display:flex;align-items:center;justify-content:center;gap:18px}
+.time .v{font-size:52px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.step{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:26px;font-weight:600;color:var(--ink)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;color:var(--muted);font-weight:600}
+.field input{height:52px;border-radius:12px;border:1px solid var(--line);padding:0 14px;font-size:17px;font-family:inherit}
+.done{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 0 6px;text-align:center}
+.done .ring{width:84px;height:84px;border-radius:50%;background:var(--okbg);color:var(--ok);display:flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Трекер сотрудников — финальный дизайн</h1>
+<p>Основа — вариант A (быстрая утренняя отметка), табель — календарь из варианта B. Три вкладки: <b>Сегодня · Табель · Зарплата</b>, сотрудники и оклады — за значком шестерёнки. Пример данных: ноябрь 2026 (30 дней), сегодня суббота, 28 ноября. Любая неявка вычитает оклад / число дней месяца; «полдня» — половину дня.</p>
+
+<h2>1. Сегодня — утренняя отметка</h2>
+<div class="row">
+
+<!-- 1.1 -->
+<div><div class="phone">
+  <div class="top"><div class="date">Суббота, 28 ноября</div><div class="h"><b>Кто пришёл?</b><span class="icon-btn" aria-label="Сотрудники"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span></div>
+  <div style="margin-top:6px"><span class="pill">Отмечен 1 из 3</span></div></div>
+  <div class="body">
+    <div class="card person"><div class="av a1">А</div><div class="grow"><div class="nm">Арман</div><div class="st okt">Пришёл в 08:52</div></div><button class="ghost">Изменить</button></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <div class="person"><div class="av a2">Г</div><div class="nm">Гилман</div></div>
+      <div class="g2"><button class="btn yes">✓ Пришёл</button><button class="btn noB">✕ Нет</button></div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <div class="person"><div class="av a3">А</div><div class="nm">Асылбек</div></div>
+      <div class="g2"><button class="btn yes">✓ Пришёл</button><button class="btn noB">✕ Нет</button></div>
+    </div>
+    <div class="grow"></div>
+    <button class="btn primary">Все остальные пришли</button>
+    <div class="hint" style="text-align:center">Время прихода подставится текущее — его можно поправить</div>
+  </div>
+  <nav id="nav1"></nav>
+</div><div class="cap"><b>1.1</b> · Утро: обычный день закрывается одной кнопкой</div></div>
+
+<!-- 1.2 -->
+<div><div class="phone">
+  <div class="top"><div class="date">Суббота, 28 ноября</div><div class="h"><b>Кто пришёл?</b><span class="icon-btn"></span></div><div style="margin-top:6px"><span class="pill">Отмечен 1 из 3</span></div></div>
+  <div class="body">
+    <div class="card person"><div class="av a1">А</div><div class="grow"><div class="nm">Арман</div><div class="st okt">Пришёл в 08:52</div></div></div>
+    <div class="card person"><div class="av a2">Г</div><div class="nm">Гилман</div></div>
+  </div>
+  <nav id="nav2"></nav>
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div style="font-size:22px;font-weight:800">Почему Гилмана нет?</div>
+    <div class="g2">
+      <button class="reason"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Личные дела</button>
+      <button class="reason sel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15a5 5 0 1 1 1.6-9.7A6 6 0 0 1 20 9a4 4 0 0 1-2 6H7z"/><path d="M8 19l-1 2M12 19l-1 2M16 19l-1 2"/></svg>Погода</button>
+      <button class="reason"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5a2 2 0 0 1 4 0v6M12 11V4a2 2 0 0 1 4 0v8M16 10a2 2 0 0 1 4 0v4a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3l-2-4a2 2 0 0 1 3-2l1 1"/></svg>Отпросился</button>
+      <button class="reason"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Другое</button>
+    </div>
+    <div class="field"><label>Комментарий (необязательно)</label><input placeholder="Например: снегопад, дорогу закрыли"></div>
+    <div class="card" style="background:var(--nobg);box-shadow:none;display:flex;justify-content:space-between;font-size:15px"><span>Вычет за день</span><b class="not">−11 333 ₸</b></div>
+    <button class="btn primary">Сохранить</button>
+  </div>
+</div><div class="cap"><b>1.2</b> · «Нет» → выбор причины</div></div>
+
+<!-- 1.3 -->
+<div><div class="phone">
+  <div class="top"><div class="date">Суббота, 28 ноября</div><div class="h"><b>Сегодня</b><span class="icon-btn"></span></div></div>
+  <div class="body">
+    <div class="card done">
+      <div class="ring"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
+      <div style="font-size:22px;font-weight:800">Все отмечены</div>
+      <div class="mut">Пришли 2, нет 1 — погода</div>
+    </div>
+    <div class="card">
+      <div class="line"><span class="person"><span class="av a1">А</span>Арман</span><span class="chip ok">08:52</span></div>
+      <div class="line"><span class="person"><span class="av a2">Г</span>Гилман</span><span class="chip no">Погода</span></div>
+      <div class="line"><span class="person"><span class="av a3">А</span>Асылбек</span><span class="chip ok">09:05</span></div>
+    </div>
+    <div class="hint" style="text-align:center">Нажмите на строку, чтобы исправить</div>
+  </div>
+  <nav id="nav3"></nav>
+</div><div class="cap"><b>1.3</b> · Утро закрыто: сводка дня</div></div>
+
+<!-- 1.4 -->
+<div><div class="phone">
+  <div class="top"><div class="date">Суббота, 28 ноября</div><div class="h"><b>Сегодня</b><span class="icon-btn"></span></div></div>
+  <div class="body">
+    <div class="card done" style="opacity:.5"><div style="font-size:22px;font-weight:800">Все отмечены</div></div>
+  </div>
+  <nav id="nav4"></nav>
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="person"><div class="av a1">А</div><div><div style="font-size:20px;font-weight:800">Арман</div><div class="hint">28 ноября</div></div></div>
+    <div class="seg"><button class="on">Пришёл</button><button>Полдня</button><button>Не пришёл</button></div>
+    <div class="hint" style="text-align:center;font-size:14px">Время прихода</div>
+    <div class="time"><button class="step">−</button><span class="v">08:52</span><button class="step">+</button></div>
+    <div class="g3"><button class="ghost">08:00</button><button class="ghost">09:00</button><button class="ghost">Сейчас</button></div>
+    <button class="btn primary">Сохранить</button>
+    <button class="btn" style="height:44px;background:none;color:var(--muted);font-weight:600;font-size:15px">Отмена</button>
+  </div>
+</div><div class="cap"><b>1.4</b> · Исправить: время, полдня или неявка</div></div>
+
+</div>
+
+<h2>2. Табель — календарь</h2>
+<div class="row">
+
+<!-- 2.1 -->
+<div><div class="phone">
+  <div class="top"><div class="date">Табель</div><div class="h"><b>Ноябрь 2026</b><span style="display:flex;gap:8px"><span class="icon-btn">‹</span><span class="icon-btn">›</span></span></div></div>
+  <div class="body">
+    <div class="card"><div class="cal" id="calAll"></div></div>
+    <div class="legend"><span><i style="background:var(--okbg);border:1px solid #A7D9C7"></i>все пришли</span><span><i style="background:var(--no)"></i>была неявка</span><span><i style="outline:2px dashed var(--ink);outline-offset:1px"></i>сегодня</span></div>
+    <div class="card">
+      <div style="font-weight:800;font-size:17px;margin-bottom:4px">Вторник, 24 ноября</div>
+      <div class="line"><span class="person"><span class="av a1">А</span>Арман</span><span class="chip ok">08:47</span></div>
+      <div class="line"><span class="person"><span class="av a2">Г</span>Гилман</span><span class="chip ok">08:55</span></div>
+      <div class="line"><span class="person"><span class="av a3">А</span>Асылбек</span><span class="chip no">Отпросился</span></div>
+    </div>
+  </div>
+  <nav id="nav5"></nav>
+</div><div class="cap"><b>2.1</b> · Месяц всех: нажали на день — видно, кто не вышел</div></div>
+
+<!-- 2.2 -->
+<div><div class="phone">
+  <div class="top"><div class="date">‹ Табель</div><div class="h"><span class="person"><span class="av a3">А</span><b>Асылбек</b></span></div></div>
+  <div class="body">
+    <div class="stats"><div class="stat"><b class="okt">26</b><span>пришёл</span></div><div class="stat"><b class="not">2</b><span>не пришёл</span></div><div class="stat"><b>−20 000</b><span>вычет, ₸</span></div></div>
+    <div class="card"><div style="font-weight:700;margin-bottom:8px">Ноябрь 2026</div><div class="cal" id="calOne"></div></div>
+    <div class="card">
+      <div style="font-weight:700">Неявки</div>
+      <div class="line"><span>5 ноября, чт</span><span class="chip no">Личные дела</span></div>
+      <div class="line"><span>24 ноября, вт</span><span class="chip no">Отпросился</span></div>
+    </div>
+  </div>
+  <nav id="nav6"></nav>
+</div><div class="cap"><b>2.2</b> · Личный календарь сотрудника</div></div>
+
+</div>
+
+<h2>3. Зарплата и настройки</h2>
+<div class="row">
+
+<!-- 3.1 -->
+<div><div class="phone pay">
+  <div class="top"><div class="date">Зарплата</div><div class="h"><b>Ноябрь 2026</b><span style="display:flex;gap:8px"><span class="icon-btn">‹</span><span class="icon-btn">›</span></span></div></div>
+  <div class="body">
+    <div class="card dark"><div style="font-size:14px;opacity:.75">К выплате всем</div><div style="font-size:36px;font-weight:800;letter-spacing:-.5px">947 000 ₸</div><div style="font-size:13px;opacity:.75">оклады 990 000 ₸ · вычеты 43 000 ₸ · 30 дней</div><button class="btn" style="margin-top:10px;height:40px;padding:0 14px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;font-weight:600">Скачать Excel</button></div>
+    <div class="card"><div class="person" style="margin-bottom:6px"><div class="av a1">А</div><div class="nm grow">Арман</div><span class="chip no">1 неявка</span></div>
+      <div class="kv"><span>Оклад</span><span>350 000 ₸</span></div><div class="kv"><span>Вычет: 1 × 11 667</span><span class="not">−11 667 ₸</span></div>
+      <div class="kv total"><span>К выплате</span><span>338 333 ₸</span></div></div>
+    <div class="card"><div class="person" style="margin-bottom:6px"><div class="av a2">Г</div><div class="nm grow">Гилман</div><span class="chip no">1 неявка</span></div>
+      <div class="kv"><span>Оклад</span><span>340 000 ₸</span></div><div class="kv"><span>Вычет: 1 × 11 333</span><span class="not">−11 333 ₸</span></div>
+      <div class="kv total"><span>К выплате</span><span>328 667 ₸</span></div></div>
+    <div class="card"><div class="person" style="margin-bottom:6px"><div class="av a3">А</div><div class="nm grow">Асылбек</div><span class="chip no">2 неявки</span></div>
+      <div class="kv"><span>Оклад</span><span>300 000 ₸</span></div><div class="kv"><span>Вычет: 2 × 10 000</span><span class="not">−20 000 ₸</span></div>
+      <div class="kv total"><span>К выплате</span><span>280 000 ₸</span></div></div>
+  </div>
+  <nav id="nav7"></nav>
+</div><div class="cap"><b>3.1</b> · Зарплата за месяц</div></div>
+
+<!-- 3.2 -->
+<div><div class="phone">
+  <div class="top"><div class="date">‹ Назад</div><div class="h"><b>Сотрудники</b></div></div>
+  <div class="body">
+    <div class="card">
+      <div class="line"><span class="person"><span class="av a1">А</span><span><b>Арман</b><br><span class="hint">день в ноябре — 11 667 ₸</span></span></span><b>350 000 ₸</b></div>
+      <div class="line"><span class="person"><span class="av a2">Г</span><span><b>Гилман</b><br><span class="hint">день в ноябре — 11 333 ₸</span></span></span><b>340 000 ₸</b></div>
+      <div class="line"><span class="person"><span class="av a3">А</span><span><b>Асылбек</b><br><span class="hint">день в ноябре — 10 000 ₸</span></span></span><b>300 000 ₸</b></div>
+    </div>
+    <button class="btn" style="height:56px;background:#fff;border:1.5px dashed #9AA3AF;color:var(--ink);width:100%;font-size:16px">+ Добавить сотрудника</button>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <div style="font-weight:700">Новый сотрудник</div>
+      <div class="field"><label>Имя</label><input placeholder="Например: Ержан"></div>
+      <div class="field"><label>Оклад на руки, ₸ в месяц</label><input placeholder="300 000"></div>
+      <button class="btn primary" style="height:54px">Добавить</button>
+    </div>
+    <div class="hint" style="text-align:center">Оклады меняются с начала месяца — прошлые расчёты не пересчитываются</div>
+  </div>
+</div><div class="cap"><b>3.2</b> · Сотрудники и оклады</div></div>
+
+</div>
+</div>
+
+<script>
+const ICON={today:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>',
+tabel:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+pay:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/></svg>'};
+const navHtml=on=>[['today','Сегодня'],['tabel','Табель'],['pay','Зарплата']].map(([k,l])=>`<span class="${k==on?'on':''}">${ICON[k]}${l}</span>`).join('');
+[['nav1','today'],['nav2','today'],['nav3','today'],['nav4','today'],['nav5','tabel'],['nav6','tabel'],['nav7','pay']].forEach(([id,on])=>document.getElementById(id).innerHTML=navHtml(on));
+// 1 ноября 2026 — воскресенье
+function cal(el,bad,opts={}){let s='';['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(w=>s+=`<div class="w">${w}</div>`);for(let i=0;i<6;i++)s+='<div></div>';
+for(let d=1;d<=30;d++){let c=d>28?'dFut':bad.includes(d)?'dNo':'dOk';if(d==28)c+=' dToday';if(opts.sel==d)c+=' dSel';s+=`<div class="dd ${c}">${d}</div>`;}document.getElementById(el).innerHTML=s;}
+cal('calAll',[5,19,24,28],{sel:24});
+cal('calOne',[5,24]);
+</script>
+</body>
+</html>
