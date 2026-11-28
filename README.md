@@ -25,3 +25,13 @@ npm run dev
 Логин и пароль хозяина задаются переменными `ADMIN_USER` и `ADMIN_PASSWORD` в `.env.local` и в настройках проекта на Vercel. В репозиторий они не попадают.
 
 Макеты дизайна — `docs/design.html`.
+
+## Деплой
+
+Проект `tracker` на Vercel, переменные `DATABASE_URL`, `ADMIN_USER`, `ADMIN_PASSWORD`, `SESSION_SECRET` заданы в настройках проекта.
+
+```bash
+npx vercel deploy --prod
+```
+
+Автодеплой из GitHub не подключён: в аккаунте Vercel нет связи с GitHub (Settings → Authentication → GitHub). После подключения можно привязать репозиторий в Settings → Git проекта.
