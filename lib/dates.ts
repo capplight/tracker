@@ -84,3 +84,37 @@ export function monthPrepositional(month: string): string {
   const forms = ["январе", "феврале", "марте", "апреле", "мае", "июне", "июле", "августе", "сентябре", "октябре", "ноябре", "декабре"];
   return forms[m - 1];
 }
+
+// ── Расчётный период: с 16-го числа по 15-е следующего месяца, выплата 15-го ──
+// Ключ периода — месяц выплаты (YYYY-MM). В периоде столько дней, сколько в месяце, где он начался.
+export const PAYDAY = 15;
+
+export function periodOf(date: string): string {
+  const day = Number(date.slice(8, 10));
+  return day <= PAYDAY ? monthOf(date) : shiftMonth(monthOf(date), 1);
+}
+
+export function periodRange(key: string) {
+  const startMonth = shiftMonth(key, -1);
+  return {
+    from: dayOfMonth(startMonth, PAYDAY + 1),
+    to: dayOfMonth(key, PAYDAY),
+    days: daysInMonth(startMonth),
+    startMonth,
+  };
+}
+
+/** Все даты периода по порядку */
+export function periodDays(key: string): string[] {
+  const { startMonth } = periodRange(key);
+  const out: string[] = [];
+  for (let d = PAYDAY + 1; d <= daysInMonth(startMonth); d++) out.push(dayOfMonth(startMonth, d));
+  for (let d = 1; d <= PAYDAY; d++) out.push(dayOfMonth(key, d));
+  return out;
+}
+
+/** «16 ноября» */
+export function dayMonth(date: string): string {
+  const [, m, d] = date.split("-").map(Number);
+  return `${d} ${MONTHS_GEN[m - 1]}`;
+}

@@ -38,6 +38,13 @@ export async function getMarksForMonth(month: string): Promise<Mark[]> {
   return rows.map(toMark);
 }
 
+export async function getMarksBetween(from: string, to: string): Promise<Mark[]> {
+  const rows = await sql<MarkRow[]>`
+    SELECT employee_id, day, status, arrived::text, reason, comment FROM attendance
+    WHERE day BETWEEN ${from} AND ${to} ORDER BY day`;
+  return rows.map(toMark);
+}
+
 export async function upsertMark(m: Mark): Promise<void> {
   await sql`
     INSERT INTO attendance (employee_id, day, status, arrived, reason, comment, updated_at)

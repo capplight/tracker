@@ -1,22 +1,22 @@
 // Расчёт зарплаты. Правило заказчика:
-// стоимость дня = оклад / число календарных дней месяца;
-// «не пришёл» вычитает 1 день, «полдня» — 0,5 дня; неотмеченные дни не вычитаются.
+// стоимость дня = оклад / число дней в расчётном периоде (30 или 31);
+// к выплате = стоимость дня × отработанные дни («пришёл» = 1, «полдня» = 0,5).
+// Неявки и неотмеченные дни не оплачиваются.
 import type { Status } from "./types";
 
-export const MISSED_UNITS: Record<Status, number> = { present: 0, half: 0.5, absent: 1 };
+export const WORKED_UNITS: Record<Status, number> = { present: 1, half: 0.5, absent: 0 };
 
 export function dayRate(salary: number, days: number): number {
   return salary / days;
 }
 
-export function missedUnits(statuses: Status[]): number {
-  return statuses.reduce((s, st) => s + MISSED_UNITS[st], 0);
+export function workedUnits(statuses: Status[]): number {
+  return statuses.reduce((s, st) => s + WORKED_UNITS[st], 0);
 }
 
-export function payFor(salary: number, days: number, units: number) {
+export function earnedFor(salary: number, days: number, units: number) {
   const rate = dayRate(salary, days);
-  const deduction = Math.round(rate * units);
-  return { rate, deduction, pay: salary - deduction };
+  return { rate, earned: Math.round(rate * units) };
 }
 
 export function money(n: number): string {

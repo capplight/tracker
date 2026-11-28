@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { removeMark, saveMark } from "@/app/actions";
 import { money } from "@/lib/calc";
-import { nowTime, shortDate } from "@/lib/dates";
+import { nowTime, periodOf, periodRange, shortDate } from "@/lib/dates";
 import { REASONS, type Mark, type Reason, type Status } from "@/lib/types";
 import { ReasonIcon } from "./icons";
 import { Avatar } from "./ui";
@@ -37,8 +37,9 @@ export function MarkSheet(props: {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
-  const rate = employee.salary / days;
-  const deduction = status === "absent" ? rate : status === "half" ? rate / 2 : 0;
+  // стоимость дня считается по расчётному периоду (с 16-го по 15-е), в который попадает день
+  const rate = employee.salary / (periodRange(periodOf(day)).days || days);
+  const paid = status === "absent" ? 0 : status === "half" ? rate / 2 : rate;
 
   function run(fn: () => Promise<void>) {
     setError(null);
@@ -112,12 +113,10 @@ export function MarkSheet(props: {
           </>
         )}
 
-        {deduction > 0 && (
-          <div className="card" style={{ background: "var(--nobg)", boxShadow: "none", display: "flex", justifyContent: "space-between", fontSize: 15 }}>
-            <span>Вычет за {status === "half" ? "полдня" : "день"}</span>
-            <b className="not">−{money(deduction)}</b>
-          </div>
-        )}
+        <div className="card" style={{ background: status === "absent" ? "var(--nobg)" : "var(--okbg)", boxShadow: "none", display: "flex", justifyContent: "space-between", fontSize: 15 }}>
+          <span>{status === "absent" ? "За этот день не оплачивается" : status === "half" ? "За полдня начислится" : "За день начислится"}</span>
+          <b className={status === "absent" ? "not" : "okt"}>{money(status === "absent" ? rate : paid)}</b>
+        </div>
 
         {error && <div className="error" role="alert">{error}</div>}
         <button type="button" className="btn primary" disabled={pending || (status === "absent" && !reason)} onClick={save}>

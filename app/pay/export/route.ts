@@ -1,7 +1,7 @@
 import ExcelJS from "exceljs";
 import { cookies } from "next/headers";
 import { getPayroll } from "@/lib/payroll";
-import { dayOfMonth, isMonth, monthOf, monthTitle, today } from "@/lib/dates";
+import { dayMonth, isMonth, periodOf, today } from "@/lib/dates";
 import { SESSION_COOKIE, verifySessionValue } from "@/lib/session";
 import { REASON_LABEL } from "@/lib/types";
 
@@ -11,46 +11,42 @@ export async function GET(req: Request) {
   if (!(await verifySessionValue((await cookies()).get(SESSION_COOKIE)?.value))) {
     return new Response("Нужно войти", { status: 401 });
   }
-  const m = new URL(req.url).searchParams.get("m");
-  const month = isMonth(m) ? m : monthOf(today());
-  const { days, employees, marks, lines, totals } = await getPayroll(month);
+  const p = new URL(req.url).searchParams.get("p");
+  const key = isMonth(p) ? p : periodOf(today());
+  const { from, to, days, allDays, employees, marks, lines, totals } = await getPayroll(key);
 
   const wb = new ExcelJS.Workbook();
   const money = "#,##0";
 
-  // Лист 1: зарплата
+  // Лист 1: зарплата за период
   const ws = wb.addWorksheet("Зарплата");
-  ws.addRow([`Зарплата — ${monthTitle(month)} (${days} дн.)`]).font = { bold: true, size: 14 };
+  ws.addRow([`Зарплата за ${dayMonth(from)} – ${dayMonth(to)} (${days} дн.), выплата ${dayMonth(to)}`]).font = { bold: true, size: 14 };
+  ws.addRow(["Платим за отмеченные явки: стоимость дня × отработанные дни, полдня = 0,5"]);
   ws.addRow([]);
-  const head = ws.addRow(["Сотрудник", "Оклад", "Стоимость дня", "Пришёл", "Полдня", "Не пришёл", "Вычет, дней", "Вычет", "К выплате"]);
-  head.font = { bold: true };
+  ws.addRow(["Сотрудник", "Оклад", "Стоимость дня", "Пришёл", "Полдня", "Не пришёл", "Не отмечено", "Отработано, дней", "К выплате"]).font = { bold: true };
   for (const l of lines) {
-    ws.addRow([l.employee.name, l.employee.salary, Math.round(l.rate), l.present, l.half, l.absent, l.units, l.deduction, l.pay]);
+    ws.addRow([l.employee.name, l.employee.salary, Math.round(l.rate), l.present, l.half, l.absent, l.unmarked, l.units, l.earned]);
   }
-  const tot = ws.addRow(["Итого", totals.salary, null, null, null, null, null, totals.deduction, totals.pay]);
-  tot.font = { bold: true };
+  ws.addRow(["Итого", totals.salary, null, null, null, null, null, null, totals.earned]).font = { bold: true };
   ws.columns.forEach((c, i) => {
     c.width = i === 0 ? 18 : 14;
-    if ([1, 2, 7, 8].includes(i)) c.numFmt = money;
+    if ([1, 2, 8].includes(i)) c.numFmt = money;
   });
 
-  // Лист 2: табель
+  // Лист 2: табель за период
   const ts = wb.addWorksheet("Табель");
-  const dayCols = Array.from({ length: days }, (_, i) => i + 1);
-  const th = ts.addRow(["Сотрудник", ...dayCols]);
-  th.font = { bold: true };
+  ts.addRow(["Сотрудник", ...allDays.map((d) => `${Number(d.slice(8))}.${d.slice(5, 7)}`)]).font = { bold: true };
   const byKey = new Map(marks.map((x) => [`${x.employeeId}|${x.day}`, x]));
   for (const e of employees) {
     const row = ts.addRow([
       e.name,
-      ...dayCols.map((d) => {
-        const x = byKey.get(`${e.id}|${dayOfMonth(month, d)}`);
-        if (!x) return "";
-        return x.status === "present" ? "Я" : x.status === "half" ? "½" : "Н";
+      ...allDays.map((d) => {
+        const x = byKey.get(`${e.id}|${d}`);
+        return !x ? "" : x.status === "present" ? "Я" : x.status === "half" ? "½" : "Н";
       }),
     ]);
-    dayCols.forEach((d, i) => {
-      const x = byKey.get(`${e.id}|${dayOfMonth(month, d)}`);
+    allDays.forEach((d, i) => {
+      const x = byKey.get(`${e.id}|${d}`);
       const cell = row.getCell(i + 2);
       cell.alignment = { horizontal: "center" };
       if (x) {
@@ -61,7 +57,7 @@ export async function GET(req: Request) {
     });
   }
   ts.getColumn(1).width = 18;
-  for (let i = 2; i <= days + 1; i++) ts.getColumn(i).width = 4.5;
+  for (let i = 2; i <= allDays.length + 1; i++) ts.getColumn(i).width = 6;
   ts.addRow([]);
   ts.addRow(["Я — пришёл, ½ — полдня, Н — не пришёл (причина в примечании к ячейке)"]);
 
@@ -75,11 +71,10 @@ export async function GET(req: Request) {
   ns.columns.forEach((c, i) => (c.width = [12, 18, 12, 16, 40][i]));
 
   const buf = await wb.xlsx.writeBuffer();
-  const filename = `zarplata-${month}.xlsx`;
   return new Response(buf as ArrayBuffer, {
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Content-Disposition": `attachment; filename="zarplata-${key}-15.xlsx"`,
       "Cache-Control": "no-store",
     },
   });

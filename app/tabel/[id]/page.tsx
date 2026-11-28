@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getEmployees, getMarksForMonth } from "@/lib/data";
 import { daysInMonth, isMonth, monthOf, monthTitle, shiftMonth, shortDate, today } from "@/lib/dates";
-import { missedUnits, money, payFor } from "@/lib/calc";
+import { earnedFor, money, workedUnits } from "@/lib/calc";
 import { REASON_LABEL } from "@/lib/types";
 import { IconBack, IconNext } from "@/components/icons";
 import { MonthCalendar } from "@/components/MonthCalendar";
@@ -24,8 +24,8 @@ export default async function EmployeeCalendar({ params, searchParams }: { param
   const present = marks.filter((x) => x.status === "present").length;
   const half = marks.filter((x) => x.status === "half").length;
   const absent = marks.filter((x) => x.status === "absent").length;
-  const units = missedUnits(marks.map((x) => x.status));
-  const { deduction } = payFor(emp.salary, daysInMonth(month), units);
+  const units = workedUnits(marks.map((x) => x.status));
+  const { earned } = earnedFor(emp.salary, daysInMonth(month), units);
   const misses = marks.filter((x) => x.status !== "present");
 
   const cls = (day: string) => {
@@ -46,7 +46,7 @@ export default async function EmployeeCalendar({ params, searchParams }: { param
         <div className="stats">
           <div className="stat"><b className="okt">{present}</b><span>пришёл{half ? ` · полдня ${half}` : ""}</span></div>
           <div className="stat"><b className="not">{absent}</b><span>не пришёл</span></div>
-          <div className="stat"><b>{deduction ? `−${money(deduction).replace(" ₸", "")}` : "0"}</b><span>вычет, ₸</span></div>
+          <div className="stat"><b>{money(earned).replace(" ₸", "")}</b><span>за месяц, ₸</span></div>
         </div>
         <div className="card">
           <div className="h" style={{ marginBottom: 8 }}>
